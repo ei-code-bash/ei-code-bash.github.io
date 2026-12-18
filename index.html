@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChangeNi</title>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #99849f #362941;
+      --bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    body {
+      margin: 0;
+      color: #fff;
+      background: #32243e;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    a:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      height: clamp(60px, 8.5vh, 82px);
+      padding: 0 clamp(16px, 5.5vw, 130px);
+      gap: clamp(12px, 3vw, 50px);
+      font: 400 clamp(16px, 1.27vw, 20px)/1.5 Georgia, "Times New Roman", serif;
+      text-shadow: 0 1px 5px #21132bdb, 0 1px 15px #21132b80;
+      transition: background-color .35s, backdrop-filter .35s, box-shadow .35s;
+    }
+    nav::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 -35%;
+      background: linear-gradient(#21142d62, transparent);
+      pointer-events: none;
+    }
+    nav:hover, nav:has(:focus-visible), nav.scrolled {
+      background-color: #33213f3d;
+      backdrop-filter: blur(15px) saturate(1.2);
+      box-shadow: inset 0 -1px #ffffff24;
+    }
+    nav a {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      white-space: nowrap;
+      letter-spacing: .025em;
+    }
+    .brand {
+      margin-right: auto;
+      font: 400 clamp(26px, 2.65vw, 41px)/1 Gabriola, "Snell Roundhand", serif;
+      font-feature-settings: "ss03";
+      letter-spacing: .01em;
+      padding-top: .16em;
+    }
+    nav a:not(.brand)::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 1.35em;
+      height: 2px;
+      border-radius: 2px;
+      background: #ffebfb;
+      box-shadow: 0 0 6px #ffc3eb80;
+      transform: scaleX(0);
+      transition: transform .25s;
+    }
+    nav a[aria-current]::after, nav a:hover::after {
+      transform: scaleX(1);
+    }
+    #home {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      overflow: clip;
+      isolation: isolate;
+    }
+    #home::before,
+    #home::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    #home::before {
+      inset: 0;
+      z-index: -3;
+      opacity: .9;
+      background:
+        linear-gradient(90deg, transparent 36%, rgba(32, 17, 47, .5) 77%, rgba(49, 28, 57, .26)),
+        url("background.jpg") center 43% / cover no-repeat;
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      #home::before {
+        inset: -1.5%;
+        transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0);
+        transition: transform .65s ease-out;
+      }
+    }
+    #home::after {
+      inset: -20%;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 43% 55% at 72% 3%, #fff4fe85, transparent),
+        radial-gradient(ellipse 31% 42% at 18% 86%, #f2b9ff54, transparent),
+        linear-gradient(117deg, transparent 34%, #ffdaee1c 44%, transparent 48%,
+          #fff6f629 50%, transparent 58%);
+      animation: glow 10s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      from { transform: translate(-10%, 6%); opacity: .44; }
+      to   { transform: translate(10%, -3%); opacity: 1; }
+    }
+    .light {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, #fff, #ffeefaaa 50%, transparent);
+      box-shadow: 0 0 12px #ffddf588;
+      animation: drift var(--duration) ease-in-out var(--delay) infinite;
+    }
+    @keyframes drift {
+      0%   { opacity: 0; transform: translate(0, 10vh) scale(.55); }
+      36%  { opacity: var(--alpha); }
+      65%  { opacity: calc(var(--alpha) * .55); }
+      100% { opacity: 0; transform: translate(var(--dx), -23vh) scale(1.2); }
+    }
+    header {
+      --name-size: min(6.3vw, 12.5vh);
+      position: absolute;
+      left: 74%;
+      top: 43%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font: 400 var(--name-size) / 1.25 Gabriola, "Snell Roundhand", "Palatino Linotype", serif;
+      font-feature-settings: "ss06", "calt";
+      letter-spacing: .012em;
+      text-shadow: 0 2px 12px #20122d90, 0 0 30px #fff4fd44;
+    }
+    .motto {
+      position: absolute;
+      top: calc(100% + var(--name-size) * .44);
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      white-space: nowrap;
+      font: 500 clamp(15px, 1.45vw, 24px) / 1.6 "Noto Serif SC", "Songti SC", SimSun, serif;
+      letter-spacing: .18em;
+      padding-left: .18em;
+      text-shadow: 0 1px 4px #21122edf, 0 0 14px #241330b3;
+    }
+    .down {
+      position: absolute;
+      left: 50%;
+      bottom: max(var(--bottom), 2.5vh);
+      transform: translateX(-50%);
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 44px;
+      color: #ffffffd6;
+      transition: color .25s;
+    }
+    .down:hover { color: #fff; }
+    .down svg {
+      filter: drop-shadow(0 2px 4px #21122edb);
+      animation: float 2.6s ease-in-out infinite alternate;
+    }
+    @keyframes float {
+      from { transform: translateY(-3px); }
+      to { transform: translateY(4px); }
+    }
+    /* 下方只显示当前选择的栏目，默认进入文章。 */
+    .page {
+      display: none;
+      box-sizing: border-box;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(110px, 17vh) 9vw 4rem;
+      background: radial-gradient(ellipse at 85% 0%, #59445e, transparent 72%),
+                  linear-gradient(165deg, #33263f, #231d30);
+    }
+    .page:target, #articles { display: block; }
+    .page:target ~ #articles { display: none; }
+    .page h2 {
+      margin: 0;
+      font: 400 clamp(28px, 2.4vw, 40px)/1.5 Georgia, "Times New Roman", serif;
+      letter-spacing: .025em;
+    }
+    .post-link {
+      display: flex;
+      align-items: center;
+      gap: clamp(20px, 4vw, 64px);
+      width: min(100%, 1000px);
+      margin-top: clamp(28px, 5vh, 62px);
+      padding: 30px 0;
+      border-block: 1px solid #ffffff38;
+    }
+    .post-info time { font: 14px/1.6 Georgia, serif; letter-spacing: .06em; color: #e1cde7; }
+    .post-info h3 { font: 400 clamp(28px, 2.6vw, 40px)/1.3 Georgia, serif; margin: 5px 0 11px; }
+    .post-info p { font: 400 15px/1.85 "Noto Serif SC", "Songti SC", SimSun, serif; color: #f2e8f6; margin: 0; }
+    .post-plot { width: min(24%, 212px); flex: none; }
+    .post-arrow { flex: none; margin-left: auto; transition: transform .24s; }
+    .post-link:hover .post-arrow { transform: translateX(5px); }
+    .post-link:hover h3 { color: #ffe1f4; }
+    @media (max-width: 660px) {
+      .post-plot { display: none; }
+      .post-info p { font-size: 14px; }
+    }
+    @media (max-aspect-ratio: 11/10) {
+      #home::before {
+        background-image:
+          linear-gradient(transparent 55%, rgba(22, 14, 33, .64)),
+          url("background.jpg");
+        background-position: 23% 43%;
+      }
+      header {
+        --name-size: min(13.5vw, 9vh);
+        --motto-size: clamp(15px, 3.7vw, 20px);
+        top: min(79%, calc(100% - max(var(--bottom), 2.5vh) - 52px - 1.065 * var(--name-size) - 1.6 * var(--motto-size)));
+        left: 50%;
+      }
+      .motto {
+        font-size: var(--motto-size);
+      }
+    }
+    @media (max-width: 490px) {
+      nav {
+        padding: 0 3.5vw;
+        gap: 3vw;
+        font-size: clamp(13px, 3.7vw, 16px);
+      }
+      .brand { font-size: clamp(21px, 6.4vw, 27px); }
+      nav a { letter-spacing: 0; }
+    }
+    @media (max-width: 319px) {
+      nav { justify-content: space-between; }
+      .brand { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      #home::after { animation: none; opacity: .6; }
+      .down svg { animation: none; }
+      .light { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation" lang="en">
+    <a class="brand" href="#home" aria-label="ChangeNi Home">ChangeNi</a>
+    <a href="#home" aria-current="location">Home</a>
+    <a href="#articles">Blog</a>
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+  </nav>
+  <main>
+    <section id="home" aria-label="首页">
+      <header>
+        <h1>ChangeNi</h1>
+        <p class="motto">靡不有初，鲜克有终</p>
+      </header>
+      <a class="down" href="#articles" lang="en" aria-label="Scroll to Blog">
+        <svg width="32" height="20" viewBox="0 0 32 20" fill="none" aria-hidden="true">
+          <path d="m4 5 12 10L28 5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </section>
+    <section class="page" id="projects" lang="en"><h2>Projects</h2></section>
+    <section class="page" id="about" lang="en"><h2>About</h2></section>
+    <section class="page" id="articles">
+      <h2 lang="en">Blog</h2>
+      <a class="post-link" href="blog/self-control.html">
+        <svg class="post-plot" viewBox="0 0 232 110" fill="none" aria-hidden="true">
+          <path d="M12 8V92H222" stroke="#e8cfef" stroke-opacity=".46"/>
+          <path d="M12 41H220" stroke="#e8cfef" stroke-dasharray="4 5" stroke-opacity=".7"/>
+          <path d="M12.0 92.0 L13.6 91.7 L15.2 91.0 L16.8 89.8 L18.4 88.3 L20.0 86.3 L21.6 84.0 L23.2 81.4 L24.8 78.6 L26.4 75.5 L28.0 72.3 L29.6 69.0 L31.2 65.5 L32.8 62.0 L34.4 58.5 L36.0 55.1 L37.6 51.6 L39.2 48.3 L40.8 45.1 L42.4 42.0 L44.0 39.0 L45.6 36.3 L47.2 33.7 L48.8 31.3 L50.4 29.2 L52.0 27.3 L53.6 25.7 L55.2 24.2 L56.8 23.0 L58.4 22.1 L60.0 21.4 L61.6 20.9 L63.2 20.7 L64.8 20.6 L66.4 20.8 L68.0 21.1 L69.6 21.6 L71.2 22.3 L72.8 23.1 L74.4 24.1 L76.0 25.1 L77.6 26.3 L79.2 27.5 L80.8 28.8 L82.4 30.2 L84.0 31.6 L85.6 33.0 L87.2 34.4 L88.8 35.8 L90.4 37.1 L92.0 38.4 L93.6 39.7 L95.2 40.9 L96.8 42.1 L98.4 43.2 L100.0 44.2 L101.6 45.1 L103.2 45.9 L104.8 46.7 L106.4 47.3 L108.0 47.8 L109.6 48.3 L111.2 48.6 L112.8 48.9 L114.4 49.1 L116.0 49.2 L117.6 49.1 L119.2 49.1 L120.8 48.9 L122.4 48.7 L124.0 48.4 L125.6 48.1 L127.2 47.7 L128.8 47.2 L130.4 46.7 L132.0 46.2 L133.6 45.7 L135.2 45.2 L136.8 44.6 L138.4 44.1 L140.0 43.5 L141.6 42.9 L143.2 42.4 L144.8 41.9 L146.4 41.4 L148.0 40.9 L149.6 40.4 L151.2 40.0 L152.8 39.6 L154.4 39.3 L156.0 38.9 L157.6 38.7 L159.2 38.4 L160.8 38.2 L162.4 38.0 L164.0 37.9 L165.6 37.8 L167.2 37.8 L168.8 37.7 L170.4 37.7 L172.0 37.8 L173.6 37.9 L175.2 38.0 L176.8 38.1 L178.4 38.2 L180.0 38.4 L181.6 38.6 L183.2 38.8 L184.8 39.0 L186.4 39.2 L188.0 39.4 L189.6 39.6 L191.2 39.8 L192.8 40.1 L194.4 40.3 L196.0 40.5 L197.6 40.7 L199.2 40.9 L200.8 41.1 L202.4 41.3 L204.0 41.4 L205.6 41.6 L207.2 41.7 L208.8 41.9 L210.4 42.0 L212.0 42.1 L213.6 42.1 L215.2 42.2 L216.8 42.2 L218.4 42.3 L220.0 42.3" stroke="#f2c4ed" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>
+        <div class="post-info">
+          <time datetime="2026-12-11" title="笔记更新日期">2026.12.11</time>
+          <h3 lang="en">self-control</h3>
+          <p>自动控制原理笔记 · 时域分析、劳斯判据、稳态误差与根轨迹法</p>
+        </div>
+        <svg class="post-arrow" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </section>
+  </main>
+  <script>
+    const scene = document.querySelector('#home');
+    const nav = document.querySelector('nav');
+    const links = nav.querySelectorAll('a:not(.brand)');
+    const next = scene.querySelector('.down');
+    let highlighted = '#home';
+
+    function syncNavigation() {
+      const section = ['#projects', '#about'].includes(location.hash) ? location.hash : '#articles';
+      const current = scrollY < scene.offsetHeight / 2 ? '#home' : section;
+      nav.classList.toggle('scrolled', scrollY > 30);
+      if (next.hash !== section) {
+        next.href = section;
+        next.setAttribute('aria-label', 'Scroll to ' + document.querySelector(section + ' h2').textContent);
+      }
+      if (current === highlighted) return;
+      highlighted = current;
+      for (const link of links) {
+        if (link.hash === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    addEventListener('scroll', syncNavigation, { passive: true });
+    addEventListener('hashchange', syncNavigation);
+    addEventListener('resize', syncNavigation);
+    addEventListener('pageshow', syncNavigation);
+    syncNavigation();
+
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    function resetPan() {
+      scene.style.removeProperty('--pan-x');
+      scene.style.removeProperty('--pan-y');
+    }
+    addEventListener('pointermove', event => {
+      if (!motion.matches || event.pointerType !== 'mouse' || scrollY >= innerHeight) return;
+      const x = (0.5 - event.clientX / innerWidth) * Math.min(32, innerWidth * .024);
+      const y = (0.5 - event.clientY / innerHeight) * Math.min(22, innerHeight * .024);
+      scene.style.setProperty('--pan-x', x.toFixed(2) + 'px');
+      scene.style.setProperty('--pan-y', y.toFixed(2) + 'px');
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', resetPan);
+    addEventListener('blur', resetPan);
+    motion.addEventListener('change', resetPan);
+
+    const count = Math.min(64, Math.round(innerWidth / 24) + 12);
+    for (let i = 0; i < count; i++) {
+      const light = document.createElement('span');
+      light.className = 'light';
+      light.setAttribute('aria-hidden', 'true');
+      const soft = i % 5 === 0;
+      const size = soft ? 12 + Math.random() * 24 : 3 + Math.random() * 5;
+      const seconds = 7 + Math.random() * 12;
+      light.style.cssText = `
+        width: ${size}px; height: ${size}px;
+        left: ${Math.random() * 104 - 2}%; top: ${Math.random() * 115}%;
+        --dx: ${Math.random() * 18 - 9}vw;
+        --alpha: ${soft ? .18 : .78};
+        --duration: ${seconds}s; --delay: ${-seconds * Math.random()}s;
+      `;
+      scene.append(light);
+    }
+  </script>
+</body>
+</html>
